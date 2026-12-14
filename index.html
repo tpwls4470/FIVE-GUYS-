@@ -1044,7 +1044,56 @@
     .reveal { opacity: 1; }
 
     .exploded-real-stage, .studio-photo-vignette, .exploded-pins-layer { position: relative; inset: auto; }
-    .exploded-real-stage { padding: 12px 0; }
+    .live-burger-viewport { --sauce-rail: clamp(104px, 17%, 156px); }
+    .exploded-real-stage { padding: 12px var(--sauce-rail) 12px 0; }
+    .exploded-pins-layer { margin-right: var(--sauce-rail); }
+    .sauce-tray {
+      position: absolute;
+      inset: 8px 6px 8px auto;
+      width: calc(var(--sauce-rail) - 12px);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: center;
+      gap: 12px 4px;
+      z-index: 5;
+    }
+    .sauce-sample {
+      display: grid;
+      justify-items: center;
+      gap: 3px;
+      color: #f7eeea;
+      font-size: 12px;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .sauce-plate {
+      display: grid;
+      place-items: center;
+      width: 43px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 48%, #e0d8d0 53%, #fef9f3 65%, #d4c7bc 74%);
+      box-shadow: 0 4px 9px #0007;
+    }
+    .sauce-drop {
+      width: 66%;
+      height: 53%;
+      border-radius: 58% 42% 56% 44% / 52% 55% 45% 48%;
+      transform: rotate(-24deg);
+      background:
+        radial-gradient(ellipse at 31% 23%, #ffffffb0, transparent 31%),
+        radial-gradient(ellipse at 41% 38%, var(--sauce-color) 37%, color-mix(in srgb, var(--sauce-color), #200e03 25%) 82%);
+      box-shadow: 0 2px 2px #25140c55, inset 0 1px 2px #ffffff60;
+    }
+    @keyframes sauceSlideIn {
+      from { opacity: 0; transform: translateX(72px) scale(.88); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .sauce-sample.entering { animation: sauceSlideIn .36s cubic-bezier(.18,.8,.3,1) both; }
+    @keyframes sauceSlideOut {
+      to { opacity: 0; transform: translateX(72px) scale(.88); }
+    }
+    .sauce-sample.leaving { animation: sauceSlideOut .25s ease-in both; pointer-events: none; }
     .photo-menu-float {
       grid-area: summary; position: static; flex-wrap: wrap;
       border: 0; border-radius: 0; padding: 12px 16px; background: #231c1b;
@@ -1103,7 +1152,11 @@
       .live-burger-viewport { display: grid; grid-template: "summary" auto "preview" clamp(270px, 78vw, 360px) "toppings" auto / minmax(0, 1fr); height: auto; }
       .photo-menu-float { grid-area: summary; position: static; border: 0; border-radius: 0; padding: 12px 14px; flex-wrap: wrap; background: #231c1b; }
       .studio-photo-img, .exploded-real-stage { grid-area: preview; position: relative; inset: auto; min-height: 0; }
-      .exploded-real-stage { padding: 10px 0; overflow: hidden; }
+      .live-burger-viewport { --sauce-rail: 71px; }
+      .exploded-real-stage { padding: 10px var(--sauce-rail) 10px 0; overflow: hidden; }
+      .sauce-tray { grid-template-columns: minmax(0, 1fr); gap: 4px; right: 5px; }
+      .sauce-sample { gap: 2px; font-size: 10px; }
+      .sauce-plate { width: 29px; }
       .exploded-stack-column { width: 220px; }
       .real-layer-slot { max-height: 41px; }
       .ingredient-hero-callout { top: 24px; padding: 6px 12px; font-size: 15px; }
@@ -1378,6 +1431,7 @@
                 <img id="studioMainImg" class="studio-photo-img" data-img-key="burger" alt="선택한 버거 실사 사진" />
                 <div class="exploded-real-stage active" id="explodedRealStage">
                   <div class="ingredient-hero-callout side-left" id="ingredientHeroCallout" role="status"></div>
+                  <div class="sauce-tray" id="sauceTray" role="group" aria-label="선택한 소스"></div>
                   <div class="exploded-stack-column" id="explodedStackColumn">
                     <div class="real-layer-slot" data-real-layer="top_bun" style="z-index:12; margin-bottom:-8px;"><img id="rl_top_bun" alt="참깨 번 상단" /></div>
                     <div class="real-layer-slot clickable" data-real-layer="lettuce" data-layer-topping="lettuce" style="z-index:10; margin:-6px 0;" title="클릭하면 양상추를 뺄 수 있습니다"><img id="rl_lettuce" alt="아삭한 양상추" /></div>
@@ -2212,6 +2266,38 @@
         { id: 'pin-sauce', label: '선택 소스', top: '79%', side: 'right: 5%', check: (b, t) => ['mayo','ketchup','mustard','bbq-sauce','steak-sauce','hot-sauce'].some(s => t.has(s)), toggleIds: ['mayo'] }
       ];
 
+      function renderSauceTray(activeSauces) {
+        const tray = document.getElementById('sauceTray');
+        const activeIds = new Set(activeSauces.map(sauce => sauce.id));
+
+        for (const sample of tray.children) {
+          if (!activeIds.has(sample.dataset.sauce) && !sample.classList.contains('leaving')) {
+            sample.className = 'sauce-sample leaving';
+          }
+        }
+
+        for (const sauce of activeSauces) {
+          let sample = tray.querySelector(`[data-sauce="${sauce.id}"]`);
+          if (sample) {
+            if (sample.classList.contains('leaving')) sample.className = 'sauce-sample entering';
+            continue;
+          }
+
+          sample = document.createElement('div');
+          sample.className = 'sauce-sample entering';
+          sample.dataset.sauce = sauce.id;
+          sample.style.setProperty('--sauce-color', sauce.color);
+          sample.innerHTML = `<span class="sauce-plate" aria-hidden="true"><span class="sauce-drop"></span></span><span>${sauce.name}</span>`;
+          tray.append(sample);
+        }
+      }
+
+      document.getElementById('sauceTray').addEventListener('animationend', event => {
+        const sample = event.target;
+        if (sample.classList.contains('leaving')) sample.remove();
+        else sample.classList.remove('entering');
+      });
+
       /* === REAL PHOTO STUDIO RENDER (Instant Menu Photo + Live Topping Dock) === */
       function renderStudio() {
         const activeBase = FAN_BURGERS.find(b => b.id === state.selectedBaseId) || FAN_BURGERS[0];
@@ -2278,6 +2364,7 @@
           pinsEl.classList.add('active');
 
           const activeSauces = TOPPINGS.filter(t => t.row === 'sauce' && state.selectedToppings.has(t.id));
+          renderSauceTray(activeSauces);
 
           const layerVisibility = {
             'mushrooms': state.selectedToppings.has('grilled-mushrooms'),
@@ -2336,7 +2423,7 @@
           });
           state.prevLayerVisibility = { ...layerVisibility };
 
-          if (changedTopping) {
+          if (changedTopping && changedTopping.row !== 'sauce') {
             const removing = !state.selectedToppings.has(changedTopping.id);
             calloutInfo = {
               side: calloutInfo?.side || (removing ? 'left' : 'right'),
