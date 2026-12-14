@@ -535,10 +535,14 @@
     /* Real-Photo Studio Stage (Crisp Studio Photography — Zero Cartoon, Zero Wobble!) */
     .live-burger-viewport {
       position: relative;
-      height: 450px;
+      display: grid;
+      grid-template: "summary" auto "preview" 450px "toppings" auto / minmax(0, 1fr);
       background: #141010;
       overflow: hidden;
     }
+
+    .studio-photo-img, .exploded-real-stage, .studio-photo-vignette, .exploded-pins-layer { grid-area: preview; }
+    .studio-photo-img { min-height: 0; }
 
     .studio-photo-img {
       width: 100%;
@@ -869,16 +873,16 @@
 
     /* Cinematic Side-Showcase Swoop-In & Swoop-Out Animations for Burger Ingredients! */
     @keyframes swoopInFromLeft {
-      0% { opacity: 0; transform: translate3d(-250px, -8px, 0) scale(1.48) rotate(-7deg); }
-      38% { opacity: 1; transform: translate3d(-155px, -4px, 0) scale(1.42) rotate(-4deg); }
-      58% { opacity: 1; transform: translate3d(-145px, -2px, 0) scale(1.38) rotate(-3deg); }
+      0% { opacity: 0; transform: translate3d(calc(-1 * var(--ingredient-travel, 250px)), -8px, 0) scale(var(--ingredient-scale, 1.48)) rotate(-7deg); }
+      38% { opacity: 1; transform: translate3d(calc(-1 * var(--ingredient-hold, 155px)), -4px, 0) scale(var(--ingredient-scale, 1.42)) rotate(-4deg); }
+      58% { opacity: 1; transform: translate3d(calc(-1 * var(--ingredient-hold, 145px)), -2px, 0) scale(var(--ingredient-scale, 1.38)) rotate(-3deg); }
       88% { opacity: 1; transform: translate3d(8px, 0, 0) scale(1.03) rotate(1deg); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
     }
     @keyframes swoopInFromRight {
-      0% { opacity: 0; transform: translate3d(250px, -8px, 0) scale(1.48) rotate(7deg); }
-      38% { opacity: 1; transform: translate3d(155px, -4px, 0) scale(1.42) rotate(4deg); }
-      58% { opacity: 1; transform: translate3d(145px, -2px, 0) scale(1.38) rotate(3deg); }
+      0% { opacity: 0; transform: translate3d(var(--ingredient-travel, 250px), -8px, 0) scale(var(--ingredient-scale, 1.48)) rotate(7deg); }
+      38% { opacity: 1; transform: translate3d(var(--ingredient-hold, 155px), -4px, 0) scale(var(--ingredient-scale, 1.42)) rotate(4deg); }
+      58% { opacity: 1; transform: translate3d(var(--ingredient-hold, 145px), -2px, 0) scale(var(--ingredient-scale, 1.38)) rotate(3deg); }
       88% { opacity: 1; transform: translate3d(-8px, 0, 0) scale(1.03) rotate(-1deg); }
       100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
     }
@@ -891,10 +895,10 @@
 
     /* Removing flies smoothly out to the side while the burger gap closes */
     .real-layer-slot.is-hidden.exit-left {
-      transform: translate3d(-210px, 0, 0) scale(1.25) rotate(-6deg);
+      transform: translate3d(calc(-1 * var(--ingredient-travel, 210px)), 0, 0) scale(1.25) rotate(-6deg);
     }
     .real-layer-slot.is-hidden.exit-right {
-      transform: translate3d(210px, 0, 0) scale(1.25) rotate(6deg);
+      transform: translate3d(var(--ingredient-travel, 210px), 0, 0) scale(1.25) rotate(6deg);
     }
 
     /* Big Side Spotlight Callout Label during Ingredient Swoop */
@@ -1024,6 +1028,25 @@
 
     .reveal { opacity: 1; }
 
+    .exploded-real-stage, .studio-photo-vignette, .exploded-pins-layer { position: relative; inset: auto; }
+    .exploded-real-stage { padding: 12px 0; }
+    .photo-menu-float {
+      grid-area: summary; position: static; flex-wrap: wrap;
+      border: 0; border-radius: 0; padding: 12px 16px; background: #231c1b;
+    }
+    .photo-ingredients-dock {
+      grid-area: toppings; position: static; padding: 12px 16px; border-top: 1px solid #ffffff20;
+    }
+    .live-ing-badge.available { display: none; }
+    .ingredient-hero-callout { --notice-shift: -22px; }
+    .ingredient-hero-callout.side-right { --notice-shift: 22px; }
+    .ingredient-hero-callout.show { animation: ingredientNotice .78s ease both; }
+    @keyframes ingredientNotice {
+      0% { opacity: 0; transform: translate(var(--notice-shift), -50%); }
+      20%, 75% { opacity: 1; transform: translate(0, -50%); }
+      100% { opacity: 0; transform: translate(var(--notice-shift), -50%); }
+    }
+
     @media (max-width: 1240px) {
       .hero-inner, .craft-layout, .studio-grid, .pairing-grid { grid-template-columns: 1fr; }
       .hero-switcher-panel { justify-self: start; }
@@ -1068,7 +1091,11 @@
       .exploded-real-stage { padding: 10px 0; overflow: hidden; }
       .exploded-stack-column { width: 220px; }
       .real-layer-slot { max-height: 50px; }
-      .ingredient-hero-callout { top: 8px; }
+      .ingredient-hero-callout { top: 24px; padding: 6px 12px; font-size: 15px; }
+      .ingredient-hero-callout.side-left { left: 10px; }
+      .ingredient-hero-callout.side-right { right: 10px; }
+      .live-ing-badge.available { display: inline-flex; border-color: #ffffff45; background: #292323; }
+      .real-layer-slot { --ingredient-travel: 115px; --ingredient-hold: 65px; --ingredient-scale: 1.1; }
       .exploded-pins-layer.active, .studio-photo-vignette { display: none; }
       .photo-ingredients-dock { grid-area: toppings; position: static; padding: 12px 14px; border-top: 1px solid #ffffff20; gap: 6px; }
       .live-ing-badge { min-height: 36px; padding: 5px 8px; font-size: 13px; }
@@ -1335,7 +1362,7 @@
               <div class="live-burger-viewport" id="liveBurgerViewport">
                 <img id="studioMainImg" class="studio-photo-img" data-img-key="burger" alt="선택한 버거 실사 사진" />
                 <div class="exploded-real-stage active" id="explodedRealStage">
-                  <div class="ingredient-hero-callout side-left" id="ingredientHeroCallout"></div>
+                  <div class="ingredient-hero-callout side-left" id="ingredientHeroCallout" role="status"></div>
                   <div class="exploded-stack-column" id="explodedStackColumn">
                     <div class="real-layer-slot" data-real-layer="top_bun" style="z-index:12; margin-bottom:-8px;"><img id="rl_top_bun" alt="참깨 번 상단" /></div>
                     <div class="real-layer-slot clickable" data-real-layer="lettuce" data-toggle-group="lettuce" style="z-index:10; margin:-6px 0;" title="클릭하면 양상추를 뺄 수 있습니다"><img id="rl_lettuce" alt="아삭한 양상추" /></div>
@@ -1360,7 +1387,7 @@
 
               <div class="stage-bottom-bar">
                 <span class="t-micro" style="color:var(--fg-gold); font-weight:700;" id="stageActiveLayerSummary">패티 2장 · 치즈 · 베이컨 + 무료 토핑 8종</span>
-                <span class="t-micro" style="color:#CFC6C2;">사진 아래 토핑 배지를 클릭하면 바로 뺄 수 있습니다</span>
+                <span class="t-micro" style="color:#CFC6C2;">토핑 배지로 재료를 조절할 수 있습니다</span>
               </div>
             </div>
           </div>
@@ -2207,6 +2234,8 @@
 
         // 3. Concise 1-Line Order Summary
         const selectedList = TOPPINGS.filter(t => state.selectedToppings.has(t.id));
+        const changedTopping = state.prevToppings && TOPPINGS.find(t => state.prevToppings.has(t.id) !== state.selectedToppings.has(t.id));
+        state.prevToppings = new Set(state.selectedToppings);
         const atwIds = TOPPINGS.filter(t => t.group === 'atw').map(t => t.id);
         const hasAllATW = atwIds.every(id => state.selectedToppings.has(id));
         const extraSelected = TOPPINGS.filter(t => t.group === 'extra' && state.selectedToppings.has(t.id));
@@ -2277,8 +2306,19 @@
           });
           state.prevLayerVisibility = { ...layerVisibility };
 
+          if (changedTopping) {
+            const removing = !state.selectedToppings.has(changedTopping.id);
+            calloutInfo = {
+              side: calloutInfo?.side || (removing ? 'left' : 'right'),
+              text: `${removing ? '−' : '+'} ${changedTopping.name} ${removing ? '제거' : '추가'}`,
+              removing
+            };
+          }
+
           if (calloutInfo) {
             const cEl = document.getElementById('ingredientHeroCallout');
+            cEl.classList.remove('show');
+            void cEl.offsetWidth;
             cEl.textContent = calloutInfo.text;
             cEl.className = `ingredient-hero-callout side-${calloutInfo.side} ${calloutInfo.removing ? 'removing' : ''} show`;
             clearTimeout(state.calloutTimer);
@@ -2323,13 +2363,17 @@
           activeBase.bacon ? `<span class="live-ing-badge base-ing">크리스피 베이컨</span>` : ''
         ].filter(Boolean);
 
-        const toppingTags = selectedList.map(t => `
-          <button type="button" class="live-ing-badge ${state.lastAddedKey === t.id ? 'just-added' : ''}" data-remove-topping="${t.id}" title="클릭하면 제거됩니다">
-            <span class="chip-swatch" style="background:${t.color}; border-color:rgba(255,255,255,0.6);"></span>
-            <span>${t.name}</span>
-            <span style="opacity:0.7; font-size:12px;">×</span>
-          </button>
-        `);
+        const toppingTags = TOPPINGS.map(t => {
+          const selected = state.selectedToppings.has(t.id);
+          return `
+            <button type="button" class="live-ing-badge ${selected ? '' : 'available'} ${state.lastAddedKey === t.id ? 'just-added' : ''}"
+              data-dock-topping="${t.id}" aria-pressed="${selected}" aria-label="${t.name} ${selected ? '제거' : '추가'}">
+              <span class="chip-swatch" style="background:${t.color}; border-color:rgba(255,255,255,0.6);"></span>
+              <span>${t.name}</span>
+              <span aria-hidden="true">${selected ? '×' : '+'}</span>
+            </button>
+          `;
+        });
 
         document.getElementById('photoIngredientsDock').innerHTML = baseTags.concat(toppingTags).join('');
       }
@@ -2378,17 +2422,13 @@
       });
 
       document.getElementById('photoIngredientsDock').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-remove-topping]');
+        const btn = e.target.closest('[data-dock-topping]');
         if (!btn) return;
-        const tid = btn.dataset.removeTopping;
-        const found = TOPPINGS.find(t => t.id === tid);
-        if (state.selectedToppings.has(tid)) {
-          state.selectedToppings.delete(tid);
-          state.lastAddedKey = null;
-          document.querySelectorAll('.preset-btn').forEach(p => p.classList.remove('active'));
-          renderStudio();
-          if (found) showToast(`${found.name} 토핑을 뺐습니다!`);
-        }
+        const tid = btn.dataset.dockTopping;
+        if (state.studioMode === 'finished') document.getElementById('viewExplodedBtn').click();
+        toggleTopping(tid);
+        const updated = e.currentTarget.querySelector(`[data-dock-topping="${tid}"]`);
+        if (updated.getClientRects().length) updated.focus({ preventScroll: true });
       });
 
       document.getElementById('viewFinishedBtn').addEventListener('click', () => {
@@ -2405,10 +2445,7 @@
         renderStudio();
       });
 
-      document.getElementById('toppingsGrid').addEventListener('click', (e) => {
-        const btn = e.target.closest('.topping-chip');
-        if (!btn) return;
-        const id = btn.dataset.topping;
+      function toggleTopping(id) {
         if (state.selectedToppings.has(id)) {
           state.selectedToppings.delete(id);
           state.lastAddedKey = null;
@@ -2418,6 +2455,11 @@
         }
         document.querySelectorAll('.preset-btn').forEach(p => p.classList.remove('active'));
         renderStudio();
+      }
+
+      document.getElementById('toppingsGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.topping-chip');
+        if (btn) toggleTopping(btn.dataset.topping);
       });
 
       document.querySelectorAll('.preset-btn').forEach(btn => {
